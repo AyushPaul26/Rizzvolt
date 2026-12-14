@@ -31,3 +31,7 @@ Ready for contributor review. Production distribution is blocked. No files remov
 - Strict TypeScript remains enabled. Unknown remote media requires defensive checks. Full-image fallback and mounted gallery rows can increase memory. Alert priority can suppress a simultaneous target. Notification denial, speaker routing, OEM background limits and lock-screen visibility require explicit hardware QA.
 - All seven YAML files parsed. Both workflows passed actionlint. Local links checked. Edge rendered the static site at desktop and in a 390px iframe. No hosted Actions, Pages deployment or store submission tested.
 - External contributors are welcome. See docs/ISSUES.md for 18 drafts and 22 labels. No public issue creation, settings changes, release, deployment or promotional posts. Use docs/OWNER_SETUP.md and docs/DISTRIBUTION.md only after approval.
+
+## Publication update
+
+PR 2 opened on main after the wallpaper merge. Pages is live. Issues 3 through 20 and five milestones created. Initial hosted runs revealed npm peer-resolution differences and an obsolete SDK tools request. CI now uses the project npm configuration and the hosted SDK manager.

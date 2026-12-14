@@ -51,3 +51,5 @@ Leave .env empty. No project-owned service credential is needed. On-device Groq 
 On Windows use PowerShell, a short path and the SDK in %LOCALAPPDATA%\Android\Sdk. On Linux the typical SDK is $HOME/Android/Sdk and on macOS it is $HOME/Library/Android/sdk. Set ANDROID_HOME and JAVA_HOME to the actual installations and put platform-tools on PATH. WSL users should run the Windows toolchain in PowerShell or keep Node, Java, SDK and adb entirely in Linux. Only Windows was locally exercised.
 
 Start an AVD in Device Manager or enable USB debugging on a test phone and authorize the host. Check adb devices before running. Use npm run android:prepare after plugin changes. Clean prebuild replaces generated native files. No .env is required. Keep signing values outside Expo public variables.
+
+The checked-in .npmrc matches the legacy peer resolution used to create the lockfile. Keep this setting for npm ci across platforms until the Expo peer dependency tree is reviewed.

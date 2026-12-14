@@ -44,10 +44,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
-        with:
-          accept-android-sdk-licenses: false
-      - run: sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;27.1.12297006' 'cmake;3.22.1'
+      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ''platforms;android-37.0'' ''build-tools;37.0.0'' ''ndk;27.1.12297006'' ''cmake;3.22.1'''
       - run: npm ci
       - run: npx expo prebuild --platform android --no-install
       - name: Build and verify approved signer
