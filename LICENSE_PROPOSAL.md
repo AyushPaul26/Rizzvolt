@@ -1,5 +1,3 @@
-# License recommendation
+# Licensing decision
 
-MIT is proposed for the original Rizzvolt source because it is short, permissive and familiar to mobile contributors. The maintainer should approve the scope and license before publication, add a copyright notice for Vansh Sharma and retain the complete existing Expo notice.
-
-This is a recommendation only. No new rights are granted by this document. Images, fonts, libraries and names retain their respective terms. Check repository history for secrets and complete the dependency notice review before publishing.
+On 14 December 2026 Vansh Sharma approved MIT for original Rizzvolt code. [LICENSE](LICENSE) preserves Expo's notice. See [asset credits](ASSET_CREDITS.md) and [dependency terms](THIRD_PARTY_LICENSES.md). No rights to third-party brands or personal likenesses are implied.

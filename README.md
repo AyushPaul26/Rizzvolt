@@ -1,48 +1,56 @@
-![Rizzvolt — The Charging Safeguard App](docs/banner.svg)
+![Rizzvolt](docs/banner.svg)
 
-# Rizzvolt for Android
+<img src="assets/branding/Rizzvolt.svg" alt="Rizzvolt shield" width="64">
 
-Choose a charge target, hear reminders in your own words and wake your phone to a favorite picture. Rizzvolt is a free, local-first Android app by [Vansh Sharma](https://github.com/vanshsharma69). No account is needed for charging alerts or bundled wallpapers. Rizzvolt reminds you to unplug. It cannot switch off charging hardware.
+# Rizzvolt - Android charging reminders
 
-[Build a local copy](BUILD_GUIDE.md) · [Testing guide](TESTING.md) · [Known issues](KNOWN_ISSUES.md) · [Privacy](PRIVACY_POLICY.md) · [Contribute](CONTRIBUTING.md)
+Hear a reminder at your chosen charge level. Pick a picture for the moment you plug in. Your preferences and charging history stay on your phone.
 
-## Download the Android preview
+![stars](https://img.shields.io/github/stars/vanshsharma69/Rizzvolt) ![forks](https://img.shields.io/github/forks/vanshsharma69/Rizzvolt) ![contributors](https://img.shields.io/github/contributors/vanshsharma69/Rizzvolt) ![issues](https://img.shields.io/github/issues/vanshsharma69/Rizzvolt) ![v/release](https://img.shields.io/github/v/release/vanshsharma69/Rizzvolt) ![downloads](https://img.shields.io/github/downloads/vanshsharma69/Rizzvolt/total)
+[![MIT](https://img.shields.io/badge/code-MIT-green)](LICENSE) [![Android checks](https://github.com/vanshsharma69/Rizzvolt/actions/workflows/android.yml/badge.svg)](https://github.com/vanshsharma69/Rizzvolt/actions/workflows/android.yml)
+![Expo](https://img.shields.io/badge/Expo-58-171725) ![React Native](https://img.shields.io/badge/React_Native-0.88-147694) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6)
 
-[Download Rizzvolt.apk](https://github.com/vanshsharma69/Rizzvolt/releases/latest/download/Rizzvolt.apk) for ARM64 phones. This is a development-signed test build. See [validation](TEST_REPORT.md) before installing.
+[![Download Rizzvolt APK](https://img.shields.io/badge/Download_APK-Android_preview-6640AF?style=for-the-badge)](https://github.com/vanshsharma69/Rizzvolt/releases/latest/download/Rizzvolt.apk)
+[Release history](https://github.com/vanshsharma69/Rizzvolt/releases) - [Contribute](CONTRIBUTING.md) - [Support](SUPPORT.md) - [Roadmap](ROADMAP.md)
 
-<img src="assets/branding/download.png" width="220" alt="Scan for the Rizzvolt Android preview">
+**Android 7+ - ARM64 - development-signed preview.** The published preview predates the spatial gallery shown here. It is for testing only. Check the release notes and signer before installing. No production signature has been verified.
 
-Choose **Settings ? Share App** to show this QR on a phone. For future releases keep the asset name Rizzvolt.apk so existing QR codes continue working.
+## See it in action
 
-## Get started
+![Charging screen with four clock styles](site/layouts.png)
 
-1. Install a trusted APK for your phone’s architecture. Check the signer and checksum against the builder’s report before installing. A preview signed with a development key is for testing only.
-2. Start Charging Guard and allow notifications. The persistent notification tells you monitoring is active. Display over other apps enables the automatic charging display on compatible phones.
-3. Pick a target and preview a message in Voice. For offline playback install a local voice using Android’s text-to-speech settings. Check media volume and Bluetooth routing if you hear nothing.
-4. Set a wallpaper or slideshow. The display is temporary and can be visible while locked. Swipe up or double-tap to dismiss. Wake the screen again while charging to see it again.
-5. Review recent sessions and observed charge changes in Insights. Missing observations can affect the statistics.
+[Browse the gallery screenshot](site/gallery.png). These are real Android emulator captures from the wallpaper branch. For a hands-on demo, open Gallery, choose a scene, swipe between images and try Glass or Stack. Select Use this wallpaper, then preview your charging display. Still mode disables motion.
 
-## Optional services
+## Install and try a reminder
 
-Open Online services in Settings to opt into photo search. Search uses Openverse and limits results to Flickr photos indexed as CC0. Verify the photographer’s page before redistribution. Saved images are available locally. The [bundled collection](assets/wallpapers/CREDITS.md) works offline.
+1. Download the APK above from the project release page. On supported phones allow installation from your browser for this install, then revoke that permission. If Android reports a signature conflict, keep the installed app and check [update guidance](docs/DISTRIBUTION.md).
+2. Enable Charging Guard and allow notifications. Choose a target and try a message in Voice. Check media volume and install a local Android speech voice for offline use.
+3. Allow display over other apps only if you want automatic charging screens. Pictures and names can appear while locked. Swipe up or double-tap to dismiss.
+4. Review charging sessions in Insights or export CSV. Rizzvolt reminds you to unplug. It cannot interrupt charging hardware. Manufacturer restrictions and missing observations affect monitoring. See [limitations](KNOWN_ISSUES.md).
 
-For optional microphone dictation, add your own Groq key in Online services. The saved key is encrypted using Android-backed secure storage and is checked on the first request. Confirm the provider’s quotas before use. Type instead or use your keyboard’s own offline speech input if available. Ordinary charging alerts do not need a Groq key.
+## Build and test
 
-## Project map
+Use Node 22.23, npm, Java 21 and the [Android SDK setup](BUILD_GUIDE.md). Expo Go lacks the native receiver.
 
-| Directory | Purpose |
-| --- | --- |
-| `src/app` | Expo Router screens and navigation |
-| `src/features` | Charging event rules, speech, wallpapers and online adapters |
-| `src/store` and `src/database` | MMKV settings, Zustand state and SQLite history |
-| `plugins` | Native Android source and repeatable Expo configuration |
-| `tests` | Local regression tests |
-| `assets/wallpapers` | Offline images, thumbnails and credits |
+```sh
+git clone https://github.com/vanshsharma69/Rizzvolt.git
+cd Rizzvolt
+npm ci
+npm run typecheck
+npm run lint
+npm test
+npx expo prebuild --platform android --no-install
+npm run android -- --device
+```
 
-Use Node 22, Java 21 and the Android SDK. From the repository root run `npm ci`, `npm run typecheck`, `npm run lint`, `npm test`, `npx expo prebuild --clean --platform android` and `npx expo run:android --device`. Generated native directories are disposable. See the [build guide](BUILD_GUIDE.md) for prerequisites.
+Use `npm run check` for the [full suite](TESTING.md). No environment file or service key is needed. Optional search sends queries to Openverse for CC0 images from Wikimedia Commons. Optional dictation sends confirmed clips to Groq with a personal key configured in Settings. [Privacy](PRIVACY_POLICY.md) - [Report security concerns](SECURITY.md)
 
-## Credits and licensing
+## Inside the app
 
-Created by [Vansh Sharma](https://vanshsharma0107.vercel.app/) · [Contact on LinkedIn](https://www.linkedin.com/in/vansh-sharma-sde).
+Expo Router screens read Zustand state. Native Android events feed a serialized battery monitor, which records SQLite history and sends reminders through notifications and speech. MMKV persists preferences. [Architecture](ARCHITECTURE.md) - [Verification](TEST_REPORT.md)
 
-The existing [Expo template notice](LICENSE) remains intact. [MIT is proposed for Rizzvolt's original code](LICENSE_PROPOSAL.md), pending owner approval. Review [third-party notices](THIRD_PARTY_LICENSES.md) and [asset credits](ASSET_CREDITS.md) before publication.
+## Join the project
+
+External contributions are welcome. Pick a [starter task](docs/ISSUES.md), [report a bug](https://github.com/vanshsharma69/Rizzvolt/issues/new/choose) or share a device test. The [roadmap](ROADMAP.md) starts with public beta reliability and accessibility. We credit design, translation, testing, documentation and bug reports alongside code in [Contributors](CONTRIBUTORS.md).
+
+Maintained by [Vansh Sharma](https://github.com/vanshsharma69). Original code is [MIT licensed](LICENSE). Preserve [dependency notices](THIRD_PARTY_LICENSES.md) and [artwork terms](ASSET_CREDITS.md).

@@ -18,7 +18,7 @@ The release candidate is a development preview. Each row records the implementat
 | 12 Setup | Permission explanations, welcome steps, hardware and manufacturer guidance | Real devices with permissions denied or revoked |
 | 13 Contact | Credit, verified public profile links and developer contact | Add repository and issue links when public |
 | 14 Navigation | Five tabs, settings, appearance, profiles, diagnostics and help | Accessibility and back-navigation matrix |
-| 15 Open source | Contribution, security, privacy, license proposal, notices and CI | Owner license selection, CI run and dependency review |
+| 15 Open source | Contribution, security, privacy, MIT license, notices and CI | CI run and dependency review |
 | 16 QA | See TEST_REPORT.md and TESTING.md | Execute remaining physical matrix |
 | 17 Efficiency | Event-driven monitoring, serialized sampling and thumbnail assets | Overnight power measurements and memory soak |
 | 18 Delivery | Local preview artifacts and reproducible build instructions | Owner signing, store declarations, wider ABI coverage and release QA |

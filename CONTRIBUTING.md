@@ -1,11 +1,24 @@
-# Contributing
+# Welcome to Rizzvolt
 
-Read the [build guide](BUILD_GUIDE.md) and [code of conduct](CODE_OF_CONDUCT.md). Once the project owner accepts contributions, discuss behavior changes first. Use a small branch and keep one feature or fix per pull request.
+We welcome external developers, accessibility testers, designers, writers and translators. Please follow our [conduct policy](CODE_OF_CONDUCT.md).
 
-1. Reproduce the issue on a named Android version and record expected behavior.
-2. Keep generated Android code out of commits. Update configuration plugins or their Kotlin source instead.
-3. Write regression tests, run type checking, lint and unit tests, then validate relevant cases in [TESTING.md](TESTING.md).
-4. Include before and after screenshots for visual changes. Test large fonts, dark mode, offline operation and denied permissions.
-5. Document data flows for new integrations. Include source URLs and redistribution rights for assets. Keep private keys, email addresses, personal photos and raw device logs out of submissions.
+1. Look through [open issues](https://github.com/vanshsharma69/Rizzvolt/issues) and [proposed tasks](docs/ISSUES.md). Comment with your plan and ask for assignment if you want it. Small fixes need no reservation.
+2. Click Fork on GitHub. Choose the branch containing your change. Replace YOUR_HANDLE below.
 
-In the pull request, state what changed, why, how it was tested and any behavior still awaiting a physical phone. Follow [SECURITY.md](SECURITY.md) for sensitive issues.
+```sh
+git clone https://github.com/YOUR_HANDLE/Rizzvolt.git
+cd Rizzvolt
+git remote add upstream https://github.com/vanshsharma69/Rizzvolt.git
+git fetch upstream
+git switch -c fix/clock-label upstream/main
+npm ci
+npx expo prebuild --platform android --no-install
+npx expo run:android --device
+```
+
+Follow [Build guide](BUILD_GUIDE.md) to select an emulator or USB device. Edit Kotlin and config plugins in plugins, never generated Android files. Use strict TypeScript, small focused functions and existing components. Format changed files with Prettier. Add regression tests and run [checks](TESTING.md).
+
+3. Use descriptive imperative commits such as `Label the gallery search button`. Stage only the intended files, commit and run `git push -u origin HEAD`. Open a PR against the same upstream branch. Link the issue, describe tests and include redacted before/after screenshots for UI work.
+4. The maintainer reviews behavior, scope, accessibility, licensing and test evidence. Respond in the thread. Accepted contributions are credited in Git history and release notes where appropriate. Tell us how you want to be credited for non-code work.
+
+Review and test AI-assisted work yourself. Explain substantial generated changes, verify provenance and never send private logs or credentials to tools. Submit only work you may contribute under MIT and document separate asset licenses.

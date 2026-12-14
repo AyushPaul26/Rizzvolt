@@ -8,6 +8,8 @@ Rizzvolt stores settings, alert text, optional nickname, selected wallpapers, sl
 
 Charging Guard uses battery, power and wake events and a persistent notification. Its overlay permission allows a charging screen above other apps. Android may still prevent background activity starts. Optional battery settings affect whether monitoring continues. Rizzvolt does not control charging hardware.
 
+Depth estimation for imported pictures is performed locally. Tilt information drives visual effects. Personal imports are not uploaded to the project artwork backup.
+
 ## Optional network activity
 
 - Android speech synthesis is handled by the selected device engine. It may use a network voice. Download an offline voice through Android settings if desired. Keyboard dictation follows the keyboard provider’s policy.

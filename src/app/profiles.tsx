@@ -40,7 +40,9 @@ export default function Profiles() {
     p = usePalette();
   const [selected, set] = useState("Custom"),
     [paste, edit] = useState(""),
-    [saved, save] = useState(() => parse(disk.getString("archtin.saved") ?? "")),
+    [saved, save] = useState(() =>
+      parse(disk.getString("archtin.saved") ?? ""),
+    ),
     [notice, announce] = useState("");
   const [draft, change] = useState<Profile>({
     target: s.targetChargePercent,

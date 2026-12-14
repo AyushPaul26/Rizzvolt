@@ -1,3 +1,9 @@
+# Unreleased
+
+- Spatial charging scenes, four clock styles, three gallery densities and compressed wallpapers.
+- Wikimedia Commons portrait search via Openverse.
+- MIT licensing for original code and contributor infrastructure.
+
 # Rizzvolt 2.0.0 preview
 
 This is a test build of the successor to VoltVision 1.1. The application ID remains app.voltvision.charging to support upgrades with the same signing identity.

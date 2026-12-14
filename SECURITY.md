@@ -1,6 +1,6 @@
 # Security
 
-Report suspected vulnerabilities privately to [Vansh Sharma](https://www.linkedin.com/in/vansh-sharma-sde). Once a public repository exists, use GitHub private vulnerability reporting if enabled. Avoid public disclosure of personal records, access keys, voice recordings or unredacted unit logs.
+Report suspected vulnerabilities privately to [Vansh Sharma](https://www.linkedin.com/in/vansh-sharma-sde). Use GitHub private vulnerability reporting if enabled. Avoid public disclosure of personal records, access keys, voice recordings or unredacted unit logs.
 
 Provide the app version, device and OS, a minimal reproduction using test data and the affected functionality. Wait for a private channel before sharing sensitive details. Revoke any exposed provider key at its source.
 
