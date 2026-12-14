@@ -1,5 +1,0 @@
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
- <background android:drawable="@color/volt_night"/>
- <foreground android:drawable="@drawable/volt"/>
- <monochrome android:drawable="@drawable/volt"/>
-</adaptive-icon>

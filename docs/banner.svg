@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 264" role="img" aria-label="Rizzvolt • The Charging Safeguard App">
-<defs><linearGradient id="sky"><stop stop-color="#ffedba"/><stop offset="1" stop-color="#ffdbe8"/></linearGradient></defs>
-<rect width="1080" height="264" rx="44" fill="url(#sky)"/>
-<g fill="#fff9ef" opacity=".7"><ellipse cx="950" cy="134" rx="125" ry="54" transform="rotate(26 950 134)"/><ellipse cx="950" cy="134" rx="125" ry="54" transform="rotate(86 950 134)"/><ellipse cx="950" cy="134" rx="125" ry="54" transform="rotate(146 950 134)"/></g><circle cx="950" cy="134" r="38" fill="#ffd46b"/>
-<g fill="#612745"><path transform="translate(0 -31) scale(3)" fill-rule="evenodd" d="M54,25 C66,25 70,34 80,34 L80,46 C80,65 69,78 54,84 C39,78 28,65 28,46 L28,34 C38,34 42,25 54,25 Z M57,33 L39,57 L51,57 L48,74 L69,47 L56,47 Z M39,39 Q46,39 46,46 Q39,46 39,39 Z M69,63 Q62,63 62,70 Q69,70 69,63 Z"/>
-<text x="290" y="141" font-family="Georgia, serif" font-weight="700" font-size="106">Rizzvolt</text><text x="295" y="193" font-family="sans-serif" font-size="32">The Charging Safeguard App</text></g></svg>
