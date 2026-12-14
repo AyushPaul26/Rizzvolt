@@ -82,8 +82,8 @@ export default function Help() {
         </Text>
         <Text style={css.title}>Will Rizzvolt stop charging?</Text>
         <Text style={css.sub}>
-          No. Rizzvolt announces a target. Use your phone’s built-in charge limit
-          if supported.
+          No. Rizzvolt announces a target. Use your phone’s built-in charge
+          limit if supported.
         </Text>
         <Button
           label="Contact the developer"

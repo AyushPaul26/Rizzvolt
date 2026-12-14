@@ -51,7 +51,10 @@
     "web": "expo start --web",
     "test": "node --experimental-strip-types --test tests/guard.mjs tests/services.mjs",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src index.ts"
+    "lint": "eslint src index.ts",
+    "android:prepare": "expo prebuild --platform android --no-install",
+    "format:check": "prettier --check src tests \"plugins/*.js\" index.ts",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test"
   },
   "private": true
 }

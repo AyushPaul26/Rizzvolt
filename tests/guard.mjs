@@ -101,3 +101,26 @@ test("charge pause while plugged and custom heat threshold", () => {
     "onHighTemp",
   );
 });
+
+test("every configured target fires at its boundary and resets on unplug", () => {
+  for (let target = 2; target < 100; target++) {
+    let state = transition(initial, true, 1, null, target).next;
+    for (const level of [target - 1, target, target - 1, target]) {
+      const step = transition(state, true, level, null, target);
+      assert.equal(
+        step.event,
+        level === target && !state.target ? "onTargetReached" : null,
+      );
+      state = step.next;
+    }
+    assert.deepEqual(transition(state, false, 100, null, target).next, initial);
+  }
+});
+test("temperature has priority at a simultaneous target crossing and remains latched", () => {
+  const plugged = transition(initial, true, 74, null, 75).next;
+  const hot = transition(plugged, true, 75, 45, 75);
+  assert.equal(hot.event, "onHighTemp");
+  assert.equal(hot.next.target, true);
+  assert.equal(transition(hot.next, true, 76, 46, 75).event, null);
+  assert.equal(transition(hot.next, true, 100, 46, 75).event, "onFullCharge");
+});

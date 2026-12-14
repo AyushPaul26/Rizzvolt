@@ -71,13 +71,19 @@ export default function Setup() {
   function open(overlay: boolean) {
     return Guard.settings(overlay)
       .catch(() => Linking.openSettings())
-      .catch(() => Alert.alert("Open Android Settings and search for Rizzvolt."));
+      .catch(() =>
+        Alert.alert("Open Android Settings and search for Rizzvolt."),
+      );
   }
   async function test() {
     result(await speakAlert("onPlugIn", b?.level ?? 0, true, b?.temp));
   }
   const checks: [string, boolean, string][] = [
-    ["Charging monitor", guard && !!b?.monitor, "Start Guard or reopen Rizzvolt"],
+    [
+      "Charging monitor",
+      guard && !!b?.monitor,
+      "Start Guard or reopen Rizzvolt",
+    ],
     ["Notifications", notified, "Allow in Android settings"],
     [
       "Lock screen",

@@ -25,3 +25,6 @@ Record the build ID, Android and manufacturer versions, speech engine, selected 
 | Swipe away, reboot and unlock | Record actual Guard behavior and recovery steps per manufacturer |
 
 Use Android Studio’s Logcat and Profiler for redacted traces, memory growth and background CPU checks. Observe several charge and wake cycles. Reset any simulated battery state when finished. Add actual results to [TEST_REPORT.md](TEST_REPORT.md).
+## Contributor checks
+
+Run npm run check for formatting, lint, strict typing and Node tests including in-memory SQLite. For spatial changes compare Gallery and the full preview, test both tilt directions, Still mode, lock and unlock, and one high-resolution import. Use a physical device for power or audio claims.

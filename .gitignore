@@ -49,3 +49,9 @@ yarn-error.*
 *.log
 
 .curate/
+
+# Local build outputs and device captures
+*.apk
+*.aab
+/check.png
+/volt.png

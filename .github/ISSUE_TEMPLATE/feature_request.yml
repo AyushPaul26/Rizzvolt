@@ -1,0 +1,37 @@
+name: Feature request
+description: Suggest a product improvement
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Search existing issues first. Remove personal data and tokens. Report vulnerabilities privately via SECURITY.md.
+  - type: textarea
+    id: field0
+    attributes:
+      label: "Problem"
+    validations:
+      required: true
+  - type: textarea
+    id: field1
+    attributes:
+      label: "Proposed solution"
+    validations:
+      required: true
+  - type: textarea
+    id: field2
+    attributes:
+      label: "Expected benefits"
+    validations:
+      required: true
+  - type: textarea
+    id: field3
+    attributes:
+      label: "Alternatives"
+    validations:
+      required: true
+  - type: textarea
+    id: field4
+    attributes:
+      label: "Additional context"
+    validations:
+      required: false
