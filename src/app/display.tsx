@@ -1,3 +1,4 @@
+import { LayoutRail } from "../components/charging/SceneStyles";
 import { View, Text, TextInput, Alert } from "react-native";
 import { router } from "expo-router";
 import { Page, Card, Button, Toggle, useStyles } from "../components/ui";
@@ -21,18 +22,20 @@ export default function DisplaySettings() {
   const preview = () => router.push("/charging-overlay");
   return (
     <Page title="Charging display">
+      <LayoutRail value={d.layout} on={(layout) => editDisplay({ layout })} />
       <View
         style={{ overflow: "hidden", padding: 20, gap: 20, borderRadius: 26 }}
       >
         <Background {...activePhoto()} />
         <Text
           style={{
-            fontSize: 24,
+            fontSize: d.nameSize,
+            opacity: d.nameOpacity / 100,
             color: d.textColor,
             textAlign: "center",
             fontFamily: d.font,
             textShadowColor: "black",
-            textShadowRadius: 8,
+            textShadowRadius: d.nameGlow ? 10 : 1,
           }}
         >
           {d.greeting || "Your charging screen"}
@@ -46,16 +49,34 @@ export default function DisplaySettings() {
       </Text>
       <Card>
         <Text style={{ color: c.ink, fontSize: 17, fontWeight: "700" }}>
-          Clock & greeting
+          Name & clock
         </Text>
         <TextInput
-          accessibilityLabel="Greeting"
+          accessibilityLabel="Name or greeting"
           style={[css.input, { color: c.ink, backgroundColor: c.bg }]}
           maxLength={60}
-          placeholder="Add a greeting (optional)"
+          placeholder="Your name or a short greeting"
           placeholderTextColor={c.muted}
           value={d.greeting}
           onChangeText={(greeting) => editDisplay({ greeting })}
+        />
+        <Choices
+          label="Name size"
+          choices={[18, 24, 32, 40]}
+          value={d.nameSize}
+          on={(nameSize) => editDisplay({ nameSize })}
+        />
+        <Choices
+          label="Name opacity"
+          choices={[60, 80, 100]}
+          format={(v) => v + "%"}
+          value={d.nameOpacity}
+          on={(nameOpacity) => editDisplay({ nameOpacity })}
+        />
+        <Toggle
+          label="Name shadow"
+          value={d.nameGlow}
+          on={(nameGlow) => editDisplay({ nameGlow })}
         />
         <Choices
           label="Time format"

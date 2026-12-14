@@ -5,6 +5,7 @@ import { photo } from "./collection";
 import type { Playlist } from "./sequence";
 
 export const defaultDisplay = {
+  layout: "Halo",
   clock: 64,
   clockPosition: "Top",
   clockFormat: "System",
@@ -20,6 +21,9 @@ export const defaultDisplay = {
   showSpeed: false,
   showTime: false,
   greeting: "",
+  nameSize: 24,
+  nameOpacity: 100,
+  nameGlow: true,
   dim: 0,
   blur: 0,
   shade: 65,
@@ -30,7 +34,9 @@ export const defaultDisplay = {
   doubleTap: true,
 };
 export type DisplayOptions = typeof defaultDisplay;
+export type Frame = { scale: number; x: number; y: number };
 type State = {
+  frames: Record<string, Frame>;
   lists: Playlist[];
   activeId: string | null;
   activeName: string | null;
@@ -39,6 +45,7 @@ type State = {
   display: DisplayOptions;
 };
 const defaults: State = {
+  frames: {},
   lists: [],
   activeId: null,
   activeName: null,

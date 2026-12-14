@@ -1,14 +1,17 @@
+import { LayoutRail, useClock } from "../../components/charging/SceneStyles";
 import { ServiceError } from "../../features/online/request";
 import { useOnline } from "../../features/online/store";
 import {
   useSlides,
+  editDisplay,
   activate,
   bookmark,
   removeImport,
   remember,
 } from "../../features/wallpapers/slides";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
+  useWindowDimensions,
   ScrollView,
   View,
   Text,
@@ -21,36 +24,60 @@ import {
   StyleSheet,
 } from "react-native";
 import { useLocalSearchParams, router } from "expo-router";
-import { Check, X, ImagePlus, Heart } from "lucide-react-native";
+import {
+  Check,
+  X,
+  ImagePlus,
+  Heart,
+  LayoutGrid,
+  GalleryHorizontal,
+  Columns3,
+  Search,
+} from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { themes } from "../../features/wallpapers/wallpaperPresets";
 import { collection, photo } from "../../features/wallpapers/collection";
-import { photos, savePhoto } from "../../features/wallpapers/pixabayApi";
+import {
+  photos,
+  savePhoto,
+  suggestions,
+} from "../../features/wallpapers/pixabayApi";
 import { useAppStore, update } from "../../store/useAppStore";
 import { Page, Button, Card, useStyles } from "../../components/ui";
 import { Gauge, Art } from "../../components/charging/Gauge";
 import { Background, DisplayFace } from "../../components/charging/Display";
 import { usePalette } from "../../constants/theme";
-import { live } from "../../features/battery/headlessTask";
 
 type Preview = { id: string; uri?: string };
 export default function Gallery() {
+  const { width, height } = useWindowDimensions();
   const { ink, accent, blush, butter, bg, panel } = usePalette(),
     css = useStyles();
-  const { imports, favorites, activeName } = useSlides();
+  const [grid, changeGrid] = useState(2);
+
+  const [layout, pickLayout] = useState<string>();
+  const { imports, favorites, activeName, frames, display } = useSlides();
   const online = useOnline((s) => s.images);
+  const [searched, setSearched] = useState(false);
   const [tab, set] = useState("All"),
     [query, type] = useState("aurora"),
     [hits, results] = useState<Awaited<ReturnType<typeof photos>>>([]);
   const [selected, setSelected] = useState<Preview>(),
     [busy, wait] = useState(false);
-  const s = useAppStore(),
-    level = live((v) => v.sample?.level);
+  const s = useAppStore();
   const { pick } = useLocalSearchParams<{ pick?: string }>();
   const preview: Preview | undefined =
     pick && photo(pick) ? { id: pick } : selected;
+  const date = useClock(!!preview);
+  const [draft, setDraft] =
+    useState<import("../../features/wallpapers/slides").Frame>();
+  const frame = draft ??
+    frames[preview?.uri ?? preview?.id ?? ""] ?? { scale: 1, x: 0, y: 0 };
+  const start = useRef({ px: 0, py: 0, distance: 0, frame });
   function show(item?: Preview) {
+    setDraft(undefined);
+    pickLayout(undefined);
     if (pick) router.setParams({ pick: undefined });
     setSelected(item);
   }
@@ -70,8 +97,21 @@ export default function Gallery() {
       wait(false);
     }
   }
+  function search(q: string) {
+    if (!q.trim() || busy) return;
+    type(q);
+    results([]);
+    setSearched(false);
+    return run(async () => {
+      const found = await photos(q);
+      results(found);
+      setSearched(true);
+    });
+  }
   const categories = [
     "All",
+    "4K",
+    "Search",
     "Favorites",
     "Saved",
     "Flowers",
@@ -79,23 +119,14 @@ export default function Gallery() {
     "Cars",
     "Scenery",
     "Animated",
-    "Openverse",
   ];
   const list =
     tab === "All"
-      ? [
-          0,
-          20,
-          4,
-          24,
-          11,
-          22,
-          ...collection
-            .map((_, i) => i)
-            .filter((i) => ![0, 20, 4, 24, 11, 22].includes(i)),
-        ].map((i) => collection[i])
+      ? collection
       : collection.filter((p) =>
-          tab === "Favorites" ? favorites.includes(p.id) : p.category === tab,
+          tab === "Favorites"
+            ? favorites.includes(p.id)
+            : p.category === (tab === "4K" ? "Depth" : tab),
         );
   const personal = imports.filter(
     (i) => tab === "Saved" || (tab === "Favorites" && favorites.includes(i)),
@@ -110,39 +141,65 @@ export default function Gallery() {
   }
   return (
     <Page title="Wallpapers">
-      <View style={css.row}>
-        <View style={{ flex: 1 }}>
-          <Button
-            primary
-            label="Slideshows"
-            on={() => router.push("/slideshow")}
+      {tab === "All" && (
+        <>
+          <View style={css.row}>
+            <Text style={[css.title, { flex: 1 }]}>Clock styles</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Search online wallpapers"
+              style={{ padding: 10, backgroundColor: panel, borderRadius: 24 }}
+              onPress={() => set("Search")}
+            >
+              <Search color={ink} size={21} />
+            </Pressable>
+          </View>
+          <LayoutRail
+            value={display.layout}
+            on={(layout) => editDisplay({ layout })}
           />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Button label="Display style" on={() => router.push("/display")} />
-        </View>
-      </View>
-      {!!activeName && (
-        <Text style={css.sub}>
-          Playing {activeName}. Applying a single wallpaper stops the slideshow.
-        </Text>
+        </>
       )}
-      <Pressable
-        style={[
-          css.row,
-          { backgroundColor: blush, borderRadius: 20, padding: 15 },
-        ]}
-        onPress={() =>
-          run(async () => {
-            const r = await launchImageLibraryAsync({ mediaTypes: ["images"] });
-            if (!r.canceled) show({ id: "w0", uri: r.assets[0].uri });
-          })
-        }
-      >
-        <ImagePlus color={accent} size={22} />
-        <Text style={[css.title, { flex: 1 }]}>Choose your own photo</Text>
-        <Text style={{ color: accent, fontSize: 20 }}>›</Text>
-      </Pressable>
+      {tab !== "Search" && (
+        <>
+          <View style={css.row}>
+            <View style={{ flex: 1 }}>
+              <Button
+                primary
+                label="Slideshows"
+                on={() => router.push("/slideshow")}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button label="Name & style" on={() => router.push("/display")} />
+            </View>
+          </View>
+          {!!activeName && (
+            <Text style={css.sub}>
+              Playing {activeName}. Applying a single wallpaper stops the
+              slideshow.
+            </Text>
+          )}
+          <Pressable
+            style={[
+              css.row,
+              { backgroundColor: blush, borderRadius: 20, padding: 15 },
+            ]}
+            onPress={() =>
+              run(async () => {
+                const r = await launchImageLibraryAsync({
+                  mediaTypes: ["images"],
+                });
+                if (!r.canceled) show({ id: "w0", uri: r.assets[0].uri });
+              })
+            }
+          >
+            <ImagePlus color={accent} size={22} />
+            <Text style={[css.title, { flex: 1 }]}>Choose your own photo</Text>
+            <Text style={{ color: accent, fontSize: 20 }}>›</Text>
+          </Pressable>
+        </>
+      )}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -215,9 +272,27 @@ export default function Gallery() {
       )}
       {list.length > 0 && (
         <>
-          <Text style={css.sub}>
-            {list.length} offline wallpapers · Tap to preview
-          </Text>
+          <View style={css.row}>
+            <Text style={[css.title, { flex: 1 }]}>{list.length} scenes</Text>
+            {[GalleryHorizontal, LayoutGrid, Columns3].map((Icon, i) => (
+              <Pressable
+                key={i}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  ["Large cards", "Two columns", "Three columns"][i]
+                }
+                accessibilityState={{ selected: grid === i + 1 }}
+                onPress={() => changeGrid(i + 1)}
+                style={{
+                  padding: 11,
+                  backgroundColor: grid === i + 1 ? ink : panel,
+                  borderRadius: 22,
+                }}
+              >
+                <Icon size={18} color={grid === i + 1 ? bg : ink} />
+              </Pressable>
+            ))}
+          </View>
           <View
             style={{
               flexDirection: "row",
@@ -239,8 +314,8 @@ export default function Gallery() {
                   key={p.id}
                   onPress={() => show({ id: p.id })}
                   style={{
-                    width: "48.3%",
-                    aspectRatio: 0.68,
+                    width: grid === 1 ? "100%" : grid === 2 ? "48.3%" : "31.4%",
+                    aspectRatio: grid === 1 ? 0.86 : 0.59,
                     overflow: "hidden",
                     borderRadius: 21,
                     backgroundColor: ink,
@@ -248,6 +323,7 @@ export default function Gallery() {
                 >
                   <Image
                     source={p.thumb}
+                    resizeMethod="resize"
                     style={{ height: "100%", width: "100%" }}
                   />
                   <LinearGradient
@@ -260,7 +336,9 @@ export default function Gallery() {
                   >
                     <View style={css.row}>
                       <Text
+                        numberOfLines={1}
                         style={{
+                          maxWidth: "90%",
                           color: "white",
                           backgroundColor: "#28142899",
                           borderRadius: 15,
@@ -270,7 +348,11 @@ export default function Gallery() {
                           fontSize: 12,
                         }}
                       >
-                        {level ?? "–"}%
+                        {grid === 3
+                          ? "3D"
+                          : p.category === "Depth"
+                            ? "4K  /  3D"
+                            : "3D  /  " + p.category}
                       </Text>
                       {favorites.includes(p.id) && (
                         <Heart fill="#FFBDD6" color="white" size={18} />
@@ -290,7 +372,7 @@ export default function Gallery() {
                     <Text
                       style={{
                         color: "white",
-                        fontSize: 16,
+                        fontSize: grid === 3 ? 12 : 16,
                         fontWeight: "700",
                       }}
                     >
@@ -319,54 +401,126 @@ export default function Gallery() {
             </View>
           </Card>
         ))}
-      {tab === "Openverse" && !online && (
+      {tab === "Search" && !online && (
         <Card>
-          <Text style={css.title}>Explore CC0 photos</Text>
+          <Text style={css.title}>Explore CC0 wallpapers</Text>
           <Text style={css.sub}>
             Online photo search is optional. Enable it under Online services.
           </Text>
           <Button label="Online services" on={() => router.push("/online")} />
         </Card>
       )}
-      {tab === "Openverse" && online && (
+      {tab === "Search" && online && (
         <Card>
-          <Text style={css.title}>Photos from Openverse</Text>
+          <Text style={css.title}>Discover wallpapers</Text>
+          <Text style={css.sub}>
+            CC0 images from Wikimedia Commons. Character searches may show
+            cosplay. Check the source for other rights before sharing.
+          </Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+            {suggestions.map((q) => (
+              <Pressable
+                key={q}
+                disabled={busy}
+                accessibilityRole="button"
+                onPress={() => search(q)}
+                style={{
+                  backgroundColor: query === q ? ink : bg,
+                  borderRadius: 22,
+                  paddingHorizontal: 12,
+                  paddingVertical: 11,
+                }}
+              >
+                <Text
+                  style={{ color: query === q ? bg : ink, fontWeight: "600" }}
+                >
+                  {q}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
           <TextInput
             style={css.input}
+            placeholder="Search wallpapers"
+            placeholderTextColor={ink}
             value={query}
-            onChangeText={type}
+            onChangeText={(q) => {
+              setSearched(false);
+              type(q);
+              results([]);
+            }}
+            returnKeyType="search"
+            onSubmitEditing={() => search(query)}
+            editable={!busy}
             maxLength={80}
           />
           <Button
             label={busy ? "Loading…" : "Search"}
-            on={() =>
-              run(async () => {
-                const list = await photos(query);
-                results(list);
-                if (!list.length) Alert.alert("No photos found");
-              })
-            }
+            on={() => search(query)}
           />
-          {hits.map((h) => (
-            <View key={h.id} style={{ gap: 6 }}>
-              <Image
-                source={{ uri: h.webformatURL }}
-                style={{ height: 232, borderRadius: 16 }}
-              />
-              <Button
-                label={"Source · " + h.user}
-                on={() =>
-                  Linking.openURL(h.pageURL).catch(() =>
-                    Alert.alert("Cannot open link"),
-                  )
-                }
-              />
-              <Button
-                label="Preview"
-                on={() => show({ id: "w0", uri: h.largeImageURL })}
-              />
-            </View>
-          ))}
+          {searched && !hits.length && (
+            <Text style={css.sub}>
+              No matching portrait wallpapers. Try mountains, ocean or stars.
+            </Text>
+          )}
+          <View
+            style={{
+              flexDirection: "row",
+              flexWrap: "wrap",
+              justifyContent: "space-between",
+              rowGap: 14,
+            }}
+          >
+            {hits.map((h) => (
+              <View key={h.id} style={{ width: "48%", gap: 3 }}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={"Preview wallpaper by " + h.user}
+                  onPress={() => show({ id: "w0", uri: h.largeImageURL })}
+                >
+                  <RemoteThumb thumb={h.webformatURL} full={h.largeImageURL} />
+                  <LinearGradient
+                    colors={["transparent", "#120B22DA"]}
+                    style={{
+                      position: "absolute",
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      padding: 10,
+                      borderBottomLeftRadius: 18,
+                      borderBottomRightRadius: 18,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: "white",
+                        fontSize: 12,
+                        fontWeight: "700",
+                      }}
+                    >
+                      {h.width} x {h.height}
+                    </Text>
+                  </LinearGradient>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="link"
+                  onPress={() =>
+                    Linking.openURL(h.pageURL).catch(() =>
+                      Alert.alert("Cannot open link"),
+                    )
+                  }
+                  style={{ paddingVertical: 10 }}
+                >
+                  <Text
+                    numberOfLines={1}
+                    style={{ color: ink, fontSize: 13, fontWeight: "600" }}
+                  >
+                    CC0 / {h.user}
+                  </Text>
+                </Pressable>
+              </View>
+            ))}
+          </View>
         </Card>
       )}
       <Modal
@@ -377,8 +531,14 @@ export default function Gallery() {
         animationType="slide"
       >
         {preview && (
-          <View style={{ flex: 1, paddingBottom: 52, backgroundColor: ink }}>
-            <Background id={preview.id} uri={preview.uri} />
+          <View
+            style={{
+              flex: 1,
+              paddingBottom: height < 730 ? 10 : 30,
+              backgroundColor: ink,
+            }}
+          >
+            <Background id={preview.id} uri={preview.uri} frame={frame} />
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Close preview"
@@ -426,7 +586,94 @@ export default function Gallery() {
                 />
               </Pressable>
             )}
-            <DisplayFace id={preview.id} uri={preview.uri} date={new Date()} />
+            <View
+              style={{ flex: 1 }}
+              onStartShouldSetResponder={() => !busy}
+              onResponderGrant={({ nativeEvent: e }) => {
+                start.current = {
+                  px: e.pageX,
+                  py: e.pageY,
+                  distance: 0,
+                  frame,
+                };
+              }}
+              onResponderMove={({ nativeEvent: e }) => {
+                const a = start.current;
+                const [one, two] = e.touches;
+                let scale = a.frame.scale;
+                if (two) {
+                  const distance = Math.hypot(
+                    one.pageX - two.pageX,
+                    one.pageY - two.pageY,
+                  );
+                  if (!a.distance) a.distance = distance;
+                  if (!a.distance) return;
+                  scale = Math.max(
+                    1,
+                    Math.min(3, (a.frame.scale * distance) / a.distance),
+                  );
+                } else if (a.distance || scale === 1) return;
+                const limit = (scale - 1) / 2;
+                const bound = (v: number) =>
+                  Math.min(limit, Math.max(-limit, v));
+                setDraft({
+                  scale,
+                  x: bound(a.frame.x + (two ? 0 : (e.pageX - a.px) / width)),
+                  y: bound(a.frame.y + (two ? 0 : (e.pageY - a.py) / height)),
+                });
+              }}
+              onResponderRelease={({ nativeEvent: e }) => {
+                const a = start.current,
+                  dx = e.pageX - a.px;
+                if (
+                  a.distance ||
+                  a.frame.scale > 1 ||
+                  preview.uri ||
+                  Math.abs(dx) < 55 ||
+                  Math.abs(dx) < Math.abs(e.pageY - a.py)
+                )
+                  return;
+                const index = list.findIndex((p) => p.id === preview.id);
+                if (index >= 0)
+                  show({
+                    id: list[
+                      (index + list.length + (dx < 0 ? 1 : -1)) % list.length
+                    ].id,
+                  });
+              }}
+            >
+              <DisplayFace
+                id={preview.id}
+                uri={preview.uri}
+                date={date}
+                preview
+                layout={layout}
+              />
+            </View>
+            <LayoutRail
+              compact
+              value={layout ?? display.layout}
+              on={pickLayout}
+            />
+            {(preview.uri || photo(preview.id)) && (
+              <Pressable onPress={() => setDraft({ scale: 1, x: 0, y: 0 })}>
+                <Text
+                  style={{
+                    textAlign: "center",
+                    color: "white",
+                    textShadowColor: "black",
+                    textShadowRadius: 6,
+                    padding: 9,
+                  }}
+                >
+                  {frame.scale > 1
+                    ? "Drag to position   /   Tap to reset"
+                    : !preview.uri && list.length > 1
+                      ? "Swipe to browse   /   Pinch to zoom"
+                      : "Pinch to zoom"}
+                </Text>
+              </Pressable>
+            )}
             <View style={{ marginHorizontal: 24, gap: 8 }}>
               {preview.uri && !existing && (
                 <Button
@@ -474,6 +721,14 @@ export default function Gallery() {
                 on={() =>
                   run(async () => {
                     const customWallpaperUri = await store();
+                    if (draft)
+                      useSlides.setState((s) => ({
+                        frames: {
+                          ...s.frames,
+                          [customWallpaperUri ?? preview.id]: draft,
+                        },
+                      }));
+                    if (layout) editDisplay({ layout });
                     activate();
                     update({ customWallpaperUri, activeThemeId: preview.id });
                     show(undefined);
@@ -486,5 +741,17 @@ export default function Gallery() {
         )}
       </Modal>
     </Page>
+  );
+}
+
+function RemoteThumb({ thumb, full }: { thumb: string; full: string }) {
+  const [failed, set] = useState(false);
+  return (
+    <Image
+      resizeMethod="resize"
+      onError={() => set(true)}
+      source={{ uri: failed ? full : thumb }}
+      style={{ width: "100%", aspectRatio: 0.66, borderRadius: 18 }}
+    />
   );
 }

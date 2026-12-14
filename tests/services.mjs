@@ -83,10 +83,14 @@ test("online photo lookup is opt-in, caches and filters unlicensed or untrusted 
     cache,
     calls = 0;
   const eligible = {
-    url: "https://live.staticflickr.com/65535/123_abcd_b.jpg",
-    source: "flickr",
+    width: 2160,
+    height: 3840,
+    title: "Aurora wallpaper",
+    url: "https://upload.wikimedia.org/wikipedia/commons/1/12/123_abcd_b.jpg",
+    source: "wikimedia",
+    mature: false,
     license: "cc0",
-    foreign_landing_url: "https://www.flickr.com/photos/1234@N00/123",
+    foreign_landing_url: "https://commons.wikimedia.org/w/index.php?curid=123",
   };
   const api = service("features/wallpapers/pixabayApi.ts", {
     "expo-file-system": {},
@@ -98,10 +102,30 @@ test("online photo lookup is opt-in, caches and filters unlicensed or untrusted 
       ServiceError: Error,
       request: async (url) => {
         calls++;
+        assert.ok(url.includes("aurora%20borealis"));
+        assert.ok(url.includes("aspect_ratio=tall"));
         assert.ok(url.startsWith("https://api.openverse.org/"));
         return {
           results: [
             eligible,
+            eligible,
+            {
+              ...eligible,
+              url: "https://upload.wikimedia.org/wikipedia/commons/1/12/124_abcd_b.jpg",
+              width: 3840,
+              height: 2160,
+            },
+            {
+              ...eligible,
+              url: "https://upload.wikimedia.org/wikipedia/commons/1/12/125_abcd_b.jpg",
+              title: "Product mockup",
+            },
+            {
+              ...eligible,
+              url: "https://upload.wikimedia.org/wikipedia/commons/1/12/126_abcd_b.jpg",
+              width: 540,
+              height: 960,
+            },
             { ...eligible, license: "by" },
             { ...eligible, mature: true },
             { ...eligible, url: "https://example.org/1.jpg" },
@@ -162,4 +186,60 @@ test("dictation is unavailable without credentials", async () => {
     "../../store/useAppStore": {},
   });
   await assert.rejects(api.transcribe("file:///clip.m4a"), /Add your key/);
+});
+
+test("all 25 flat wallpapers have aligned nonconstant 37 by 65 depth fields", () => {
+  const fields = JSON.parse(
+    readFileSync(
+      new URL("../src/features/wallpapers/depthMaps.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  assert.equal(Object.keys(fields).length, 25);
+  for (let i = 0; i < 25; i++) {
+    const [ratio, raw] = fields["w" + i].split(":");
+    assert.ok(Number(ratio) > 0);
+    const pixels = Buffer.from(raw, "base64");
+    assert.equal(pixels.length, 37 * 65);
+    assert.ok(new Set(pixels).size > 8);
+    const image = readFileSync(
+      new URL("../assets/wallpapers/w" + i + ".webp", import.meta.url),
+    );
+    assert.equal(image.toString("ascii", 8, 12), "WEBP");
+  }
+});
+test("Wikimedia results are checked before ranking and reject unrelated cosplay queries", () => {
+  const api = service("features/wallpapers/pixabayApi.ts", {
+    "expo-file-system": {},
+    "../../store/useAppStore": {},
+    "../online/store": {},
+    "../online/request": { ServiceError: Error },
+  });
+  const photo = (id, patch = {}) => ({
+    id: "12345678-1234-1234-1234-123456789012",
+    source: "wikimedia",
+    license: "cc0",
+    mature: false,
+    title: "Naruto cosplay",
+    width: 1080,
+    height: 1440,
+    url: "https://upload.wikimedia.org/wikipedia/commons/1/12/" + id + ".jpg",
+    foreign_landing_url:
+      "https://commons.wikimedia.org/w/index.php?curid=" + id,
+    ...patch,
+  });
+  const results = [
+    photo(1),
+    photo(2, { title: "Naruto bridge" }),
+    photo(3, { width: 2160, height: 3840 }),
+    photo(4, { license: "by" }),
+    photo(5, { filesize: 13000000 }),
+    photo(6, { mature: true }),
+    photo(7, { url: "https://upload.wikimedia.org.fake/a.jpg" }),
+    photo(8, { width: 1920, height: 1080 }),
+  ];
+  const hits = api.selectResults({ results }, "Naruto");
+  assert.equal(hits.length, 2);
+  assert.equal(hits[0].id, 3);
+  assert.equal(hits[1].id, 1);
 });

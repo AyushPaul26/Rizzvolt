@@ -23,7 +23,7 @@ class ChargingBroadcastReceiver(private val wake:()->Unit): BroadcastReceiver(){
 }
 class GuardPackage:ReactPackage {
  override fun createNativeModules(c:ReactApplicationContext)=listOf<NativeModule>(Guard(c),RizzvoltSpeech(c))
- override fun createViewManagers(c:ReactApplicationContext)=emptyList<ViewManager<in Nothing,in Nothing>>()
+ override fun createViewManagers(c:ReactApplicationContext)=listOf<ViewManager<*,*>>(SpatialManager())
 }
 class Guard(val c:ReactApplicationContext):ReactContextBaseJavaModule(c){
  override fun getName()="Guard"

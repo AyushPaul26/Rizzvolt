@@ -85,6 +85,7 @@ module.exports = (config) => {
         ...pkg.split("."),
       );
     for (const file of [
+      "SpatialView",
       "RizzvoltSpeech",
       "ChargingBroadcastReceiver",
       "ChargingHeadlessService",
