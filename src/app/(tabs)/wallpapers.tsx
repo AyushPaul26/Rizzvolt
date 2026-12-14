@@ -38,6 +38,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { themes } from "../../features/wallpapers/wallpaperPresets";
 import { collection, photo } from "../../features/wallpapers/collection";
+import { RemoteWallpaperPreview } from "../../features/wallpapers/RemoteWallpaperPreview";
 import {
   photos,
   savePhoto,
@@ -473,12 +474,15 @@ export default function Gallery() {
           >
             {hits.map((h) => (
               <View key={h.id} style={{ width: "48%", gap: 3 }}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={"Preview wallpaper by " + h.user}
-                  onPress={() => show({ id: "w0", uri: h.largeImageURL })}
+                <RemoteWallpaperPreview
+                  key={JSON.stringify([h.webformatURL, h.largeImageURL])}
+                  thumb={h.webformatURL}
+                  full={h.largeImageURL}
+                  label={"Preview wallpaper by " + h.user}
+                  ink={ink}
+                  panel={panel}
+                  onPreview={() => show({ id: "w0", uri: h.largeImageURL })}
                 >
-                  <RemoteThumb thumb={h.webformatURL} full={h.largeImageURL} />
                   <LinearGradient
                     colors={["transparent", "#120B22DA"]}
                     style={{
@@ -501,7 +505,7 @@ export default function Gallery() {
                       {h.width} x {h.height}
                     </Text>
                   </LinearGradient>
-                </Pressable>
+                </RemoteWallpaperPreview>
                 <Pressable
                   accessibilityRole="link"
                   onPress={() =>
@@ -741,17 +745,5 @@ export default function Gallery() {
         )}
       </Modal>
     </Page>
-  );
-}
-
-function RemoteThumb({ thumb, full }: { thumb: string; full: string }) {
-  const [failed, set] = useState(false);
-  return (
-    <Image
-      resizeMethod="resize"
-      onError={() => set(true)}
-      source={{ uri: failed ? full : thumb }}
-      style={{ width: "100%", aspectRatio: 0.66, borderRadius: 18 }}
-    />
   );
 }

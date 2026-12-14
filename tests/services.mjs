@@ -243,3 +243,36 @@ test("Wikimedia results are checked before ranking and reject unrelated cosplay 
   assert.equal(hits[0].id, 3);
   assert.equal(hits[1].id, 1);
 });
+
+test("a preview falls back once, then retries without affecting adjacent cards", () => {
+  const { newPreviewAttempt, failPreviewAttempt } = service(
+    "features/wallpapers/remotePreview.ts",
+    {},
+  );
+  const thumbnail = newPreviewAttempt();
+  const adjacent = newPreviewAttempt();
+  const full = failPreviewAttempt(thumbnail, thumbnail, true);
+  assert.equal(full.stage, "full");
+  const unavailable = failPreviewAttempt(full, full, true);
+  assert.equal(unavailable.stage, "unavailable");
+  const retry = newPreviewAttempt();
+  assert.equal(retry.stage, "thumbnail");
+  assert.equal(adjacent.stage, "thumbnail");
+  assert.equal(failPreviewAttempt(retry, full, true), retry);
+});
+
+test("a preview ignores repeated errors and does not retry the same fallback URL", () => {
+  const { newPreviewAttempt, failPreviewAttempt } = service(
+    "features/wallpapers/remotePreview.ts",
+    {},
+  );
+  const thumbnail = newPreviewAttempt();
+  const full = failPreviewAttempt(thumbnail, thumbnail, true);
+  assert.equal(failPreviewAttempt(full, thumbnail, true), full);
+  const unavailable = failPreviewAttempt(thumbnail, thumbnail, false);
+  assert.equal(unavailable.stage, "unavailable");
+  assert.equal(
+    failPreviewAttempt(unavailable, unavailable, false),
+    unavailable,
+  );
+});
