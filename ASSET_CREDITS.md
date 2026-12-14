@@ -5,3 +5,4 @@ The [wallpaper catalog](assets/wallpapers/CREDITS.md) records each full-size sou
 The Rizzvolt shield and repository banner are project artwork. The app uses system fonts and Lucide icons. See [Lucide’s licenses](https://lucide.dev/license). Stock Expo template assets remain covered by the template notice.
 
 Online images and user imports are separate from the bundled assets. Openverse license metadata can be stale. Inspect the original source before distributing any image.
+The six layered originals (d0 through d5) were drawn for Rizzvolt. The other 25 bundled wallpapers use WebP copies of the credited assets at source resolution. Their small depth maps were generated locally with [Depth Anything V2 Small](https://huggingface.co/onnx-community/depth-anything-v2-small). The app does not bundle model weights.

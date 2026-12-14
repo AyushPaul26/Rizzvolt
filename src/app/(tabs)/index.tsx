@@ -170,7 +170,7 @@ export default function Home() {
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ gap: 10 }}
       >
-        {[4, 20, 11, 24, 5, 22, 15].map((i) => (
+        {[0, 1, 2, 3, 4, 5, 26].map((i) => (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={collection[i].name}

@@ -5,6 +5,7 @@ module.exports = (config) =>
     const values = {
       "android.enableMinifyInReleaseBuilds": "false",
       "android.enableShrinkResourcesInReleaseBuilds": "false",
+      "android.enableBundleCompression": "true",
       "expo.useLegacyPackaging": "true",
     };
     mod.modResults = mod.modResults.filter(

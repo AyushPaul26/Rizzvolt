@@ -51,10 +51,10 @@ export default function Online() {
       <Card>
         <Toggle label="Online photos" value={images} on={setImages} />
         <Text style={body}>
-          Searches go to Openverse. Viewing a result contacts Flickr. We show
-          photos marked CC0. Check the original page before sharing. Turning
-          search off clears the last query and results. Saved wallpapers stay on
-          this phone.
+          Searches go to Openverse. Viewing a result may contact Wikimedia
+          Commons. We show photos marked CC0. Check the original page before
+          sharing. Turning search off clears the last query and results. Saved
+          wallpapers stay on this phone.
         </Text>
         {images && (
           <>
@@ -75,8 +75,8 @@ export default function Online() {
       <Card>
         <Text style={title}>Groq dictation</Text>
         <Text style={body}>
-          Use a personal key to unlock recording in Voice. Rizzvolt stores the key
-          in encrypted Android storage. Only clips you explicitly send go to
+          Use a personal key to unlock recording in Voice. Rizzvolt stores the
+          key in encrypted Android storage. Only clips you explicitly send go to
           Groq for transcription. Check your provider’s quota and terms before
           using this service.
         </Text>

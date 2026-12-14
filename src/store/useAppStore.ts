@@ -4,7 +4,7 @@ export const disk = createMMKV();
 export const defaults = {
   isServiceEnabled: true,
   showOverlayOnLockScreen: true,
-  activeThemeId: "w0",
+  activeThemeId: "d0",
   customWallpaperUri: null as string | null,
   voiceEnabled: true,
   selectedVoiceId: null as string | null,

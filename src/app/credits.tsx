@@ -19,10 +19,10 @@ export default function Credits() {
         <Text style={css.title}>Optional connections</Text>
         <Text style={css.sub}>
           Your speech engine may use online voices. Online photo searches go to
-          Openverse and photos load from Flickr. Sending a recording to Groq
-          uses your personal key. You can remove the key and disable online
-          services in Settings. Android may retain cached media. Sharing or
-          opening links uses the app you choose.
+          Openverse and photos load from Wikimedia Commons. Sending a recording
+          to Groq uses your personal key. You can remove the key and disable
+          online services in Settings. Android may retain cached media. Sharing
+          or opening links uses the app you choose.
         </Text>
         <Button
           label="Manage online services"
